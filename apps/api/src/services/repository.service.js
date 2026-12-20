@@ -1,4 +1,7 @@
-import { fetchRepository } from "../clients/github.client.js";
+import {
+  fetchRepository,
+  fetchRepositoryContent,
+} from "../clients/github.client.js";
 
 const repoCacheMap = new Map();
 const responsePromiseMap = new Map();
@@ -35,7 +38,6 @@ export async function getRepository(owner, repo) {
       // const data = await response.json();
       const transformedData = {
         name: response.name,
-        cachedAt: Date.now(),
         owner: response.owner.login,
         description: response.description,
         stars: response.stargazers_count,
@@ -57,5 +59,21 @@ export async function getRepository(owner, repo) {
   } finally {
     // 6. Allow future requests
     responsePromiseMap.delete(key);
+  }
+}
+
+export async function getRepositoryContent(owner, repo, path) {
+  try {
+    const contents = await fetchRepositoryContent(owner, repo, path);
+    const transformedData = contents.map((item) => ({
+      name: item.name,
+      path: item.path,
+      type: item.type,
+      sha: item.sha,
+    }));
+    return transformedData;
+  } catch (error) {
+    console.error("Failed to fetch repository:", error);
+    throw error;
   }
 }

@@ -1,5 +1,8 @@
 import Fastify from "fastify";
-import { getRepository } from "./services/repository.service.js";
+import {
+  getRepository,
+  getRepositoryContent,
+} from "./services/repository.service.js";
 const app = Fastify({
   //  logger: true,
 });
@@ -15,6 +18,14 @@ app.get("/api/repos/:owner/:repo", async (request) => {
   const { owner, repo } = request.params;
 
   const data = await getRepository(owner, repo);
+  return data;
+});
+
+app.get("/api/repos/:owner/:repo/contents", async (request) => {
+  const { owner, repo } = request.params;
+  const { path = "" } = request.query;
+
+  const data = await getRepositoryContent(owner, repo, path);
   return data;
 });
 

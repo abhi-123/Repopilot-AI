@@ -1,0 +1,12 @@
+.folder-row {
+  cursor: pointer;
+}
+.folder-chevron {
+  display: inline-block;
+  color: #8092aa;
+  font-size: 20px;
+  transition: transform 0.2s ease;
+}
+.folder-chevron.expanded {
+  transform: rotate(90deg);
+}
