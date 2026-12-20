@@ -4,6 +4,7 @@ import "./App.css";
 import { fetchRepository } from "./api/repository.api";
 import type { RepoDataResponse } from "./types/repository.types";
 import RepositoryCard from "./components/RepoCard/RepositoryCard";
+import FileExplorer from "./components/fileExplorer/FileExplorer";
 
 function App() {
   const [repoUrl, setRepoUrl] = useState<string>("");
@@ -195,7 +196,12 @@ function App() {
           {/* <span className="preview-label">LIVE INPUT PREVIEW</span> */}
 
           {/* <RepoPreview url={repoUrl} /> */}
-          {repoData && !isLoading && <RepositoryCard repository={repoData} />}
+          {repoData && !isLoading && (
+            <>
+              <RepositoryCard repository={repoData} />
+              <FileExplorer owner={repoData.owner} repo={repoData.name} />
+            </>
+          )}
           {/* </div> */}
         </section>
 

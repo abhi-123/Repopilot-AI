@@ -1,6 +1,4 @@
-interface RepoPreviewProps {
-  url: string;
-}
+import type { RepoPreviewProps } from "../../types/repository.types";
 
 function RepoPreview({ url }: RepoPreviewProps) {
   return (
