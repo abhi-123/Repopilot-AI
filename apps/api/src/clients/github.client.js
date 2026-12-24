@@ -10,6 +10,7 @@ export async function fetchRepository(owner, repo) {
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": "RepoPilotAI",
+        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
       },
     });
   } catch (error) {
@@ -28,10 +29,20 @@ export async function fetchRepository(owner, repo) {
   }
 
   if (!response.ok) {
-    console.error("GitHub API failed:", response.status);
+    const errorData = await response.json();
 
-    const error = new Error(`GitHub API returned ${response.status}`);
-    error.statusCode = 502;
+    console.error("GitHub API Error:", {
+      status: response.status,
+      message: errorData.message,
+      rateLimit: response.headers.get("x-ratelimit-remaining"),
+      reset: response.headers.get("x-ratelimit-reset"),
+    });
+
+    const error = new Error(
+      `GitHub API returned ${response.status}: ${errorData.message}`,
+    );
+
+    error.statusCode = response.status === 403 ? 429 : 502;
     throw error;
   }
 
@@ -49,6 +60,7 @@ export async function fetchRepositoryContent(owner, repo, path = "") {
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": "RepoPilotAI",
+        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
       },
     });
   } catch (error) {
@@ -62,14 +74,6 @@ export async function fetchRepositoryContent(owner, repo, path = "") {
   if (response.status === 404) {
     const error = new Error("Repository not found or inaccessible");
     error.statusCode = 404;
-    throw error;
-  }
-
-  if (!response.ok) {
-    console.error("GitHub API failed:", response.status);
-
-    const error = new Error(`GitHub API returned ${response.status}`);
-    error.statusCode = 502;
     throw error;
   }
 

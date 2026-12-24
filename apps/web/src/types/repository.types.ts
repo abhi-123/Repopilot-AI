@@ -19,6 +19,10 @@ export interface FileItemsProps {
   item: RepositoryContent;
   isExpanded: boolean;
   onToggle: (path: string) => void;
+  nestedItems?: RepositoryContent[];
+  expandedFolders?: Set<string>;
+  folderContent: Record<string, RepositoryContent[]>;
+  childLoading: Record<string, boolean>;
 }
 export interface RepositoryContent {
   name: string;

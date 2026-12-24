@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   FileExplorerProps,
   RepositoryContent,
@@ -17,6 +17,8 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
   const [folderContent, setFolderContent] = useState<
     Record<string, RepositoryContent[]>
   >({});
+  const [childLoading, setChildLoading] = useState<Record<string, boolean>>({});
+  const pendingFolders = useRef<Set<string>>(new Set());
   // const folderResponsePromise = new Map()
 
   useEffect(() => {
@@ -26,7 +28,6 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
         setIsLoading(true);
         setRepoContent([]);
         const data = await fetchRepositoryContent(owner, repo);
-        console.log(data);
         setRepoContent(data);
       } catch (error) {
         setError(
@@ -40,26 +41,34 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
   }, [owner, repo]);
 
   const toggleFolder = async (path: string) => {
-    try {
-      if (expandedFolders.has(path)) {
-        setExpandedFolders((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(path);
-          return newSet;
-        });
-        return;
-      }
+    console.log(path);
+    if (expandedFolders.has(path)) {
+      console.log("in if true", path);
       setExpandedFolders((prev) => {
-        const next = new Set(prev);
-        next.add(path);
-        return next;
+        const newSet = new Set(prev);
+        newSet.delete(path);
+        return newSet;
       });
-      if (folderContent[path]) {
-        return;
-      }
-      console.log("folder clicked", path);
+      return;
+    }
+    setExpandedFolders((prev) => {
+      const next = new Set(prev);
+      next.add(path);
+      return next;
+    });
+    if (folderContent[path]) {
+      return;
+    }
+    if (pendingFolders.current.has(path)) return;
+    pendingFolders.current.add(path);
+    setChildLoading((prev) => {
+      return {
+        ...prev,
+        [path]: true,
+      };
+    });
+    try {
       const data = await fetchRepositoryContent(owner, repo, path);
-      console.log(data);
       setFolderContent((prev) => {
         return {
           ...prev,
@@ -71,7 +80,13 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
         error instanceof Error ? error.message : "Something went wrong!",
       );
     } finally {
-      setIsLoading(false);
+      setChildLoading((prev) => {
+        return {
+          ...prev,
+          [path]: false,
+        };
+      });
+      pendingFolders.current.delete(path);
     }
   };
 
@@ -121,9 +136,14 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
           <div className="file-list">
             {repoContent.map((item) => (
               <FileItem
+                key={item.path}
                 item={item}
                 isExpanded={expandedFolders.has(item.path)}
                 onToggle={(path) => toggleFolder(path)}
+                nestedItems={folderContent[item.path]}
+                expandedFolders={expandedFolders}
+                folderContent={folderContent}
+                childLoading={childLoading}
               />
             ))}
           </div>

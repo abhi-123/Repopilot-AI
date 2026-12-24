@@ -1,3 +1,9 @@
+import dotenv from "dotenv";
+import path from "node:path";
+
+dotenv.config({
+  path: path.resolve(process.cwd(), "../../.env"),
+});
 import Fastify from "fastify";
 import {
   getRepository,
@@ -6,7 +12,8 @@ import {
 const app = Fastify({
   //  logger: true,
 });
-
+console.log("GitHub token loaded:", Boolean(process.env.GITHUB_TOKEN));
+console.log("Current directory:", process.cwd());
 app.get("/health", async () => {
   return {
     status: "OK",

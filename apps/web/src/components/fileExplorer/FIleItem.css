@@ -10,3 +10,21 @@
 .folder-chevron.expanded {
   transform: rotate(90deg);
 }
+.child-left-padding {
+  padding-left: 11px;
+}
+.folder-loading-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #8092aa;
+  border-top-color: #61a5fa;
+  border-radius: 50%;
+  animation: folder-spin 0.7s linear infinite;
+}
+
+@keyframes folder-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
