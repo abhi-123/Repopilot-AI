@@ -110,3 +110,10 @@ export async function getRepositoryContent(owner, repo, path) {
     folderResponsePromiseMap.delete(key);
   }
 }
+
+export function resetRepositoryService() {
+  repoCacheMap.clear();
+  responsePromiseMap.clear();
+  folderCacheMap.clear();
+  folderResponsePromiseMap.clear();
+}
