@@ -19,6 +19,8 @@ export interface FileItemsProps {
   item: RepositoryContent;
   isExpanded: boolean;
   onToggle: (path: string) => void;
+  onFileSelect: (item: RepositoryContent) => void;
+  selectedFilePath: string;
   nestedItems?: RepositoryContent[];
   expandedFolders?: Set<string>;
   folderContent: Record<string, RepositoryContent[]>;
@@ -29,4 +31,10 @@ export interface RepositoryContent {
   path: string;
   type: "dir" | "file";
   sha: string;
+  category?: string;
+  mimeType?: string | null;
+}
+export interface RepositoryFile extends RepositoryContent {
+  type: "file";
+  content: string;
 }

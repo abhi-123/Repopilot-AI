@@ -5,6 +5,8 @@ function FileItem({
   item,
   isExpanded,
   onToggle,
+  onFileSelect,
+  selectedFilePath,
   nestedItems,
   expandedFolders,
   folderContent,
@@ -13,10 +15,12 @@ function FileItem({
   return (
     <>
       <div
-        className={`file-row ${item.type === "dir" ? "folder-row" : ""}`}
+        className={`file-row ${selectedFilePath === item.path ? "selected-file" : ""}`}
         onClick={() => {
           if (item.type === "dir") {
             onToggle(item.path);
+          } else if (item.type === "file") {
+            onFileSelect(item);
           }
         }}
       >
@@ -45,10 +49,12 @@ function FileItem({
                 item={subItem}
                 isExpanded={expandedFolders.has(subItem.path)}
                 onToggle={onToggle}
+                onFileSelect={onFileSelect}
                 nestedItems={folderContent[subItem.path]}
                 folderContent={folderContent}
                 expandedFolders={expandedFolders}
                 childLoading={childLoading}
+                selectedFilePath={selectedFilePath}
               />
             </div>
           );

@@ -162,6 +162,7 @@
   padding: 0 11px;
   border-radius: 7px;
   transition: background 0.15s ease;
+  cursor: pointer;
 }
 
 .file-row:hover {
@@ -218,4 +219,33 @@
   .explorer-badge {
     font-size: 8px;
   }
+}
+
+.file-viewer {
+  border-top: 1px solid #263244;
+  background: #0d1420;
+}
+
+.file-viewer-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-bottom: 1px solid #263244;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.file-viewer-content {
+  max-height: 500px;
+  overflow: auto;
+  padding: 16px 22px;
+}
+
+.file-viewer-content pre {
+  margin: 0;
+  white-space: pre;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.6;
 }

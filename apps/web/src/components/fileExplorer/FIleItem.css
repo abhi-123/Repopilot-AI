@@ -1,6 +1,3 @@
-.folder-row {
-  cursor: pointer;
-}
 .folder-chevron {
   display: inline-block;
   color: #8092aa;
@@ -21,6 +18,31 @@
   border-top-color: #61a5fa;
   border-radius: 50%;
   animation: folder-spin 0.7s linear infinite;
+}
+/* Selected file */
+.file-row.selected-file {
+  background: #1e3a5f;
+  border: 1px solid #315985;
+  box-shadow: inset 3px 0 0 #60a5fa;
+}
+
+/* Selected file name */
+.file-row.selected-file .file-name {
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+/* Selected file hover */
+.file-row.selected-file:hover {
+  background: #25466e;
+}
+
+/* Smooth transition */
+.file-row {
+  border: 1px solid transparent;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 @keyframes folder-spin {

@@ -2,10 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import type {
   FileExplorerProps,
   RepositoryContent,
+  RepositoryFile,
 } from "../../types/repository.types";
-import { fetchRepositoryContent } from "../../api/repository.api";
+import {
+  fetchRepositoryContent,
+  fetchRepositoryFile,
+} from "../../api/repository.api";
 import "./FileExplorer.css";
 import FileItem from "./FileItem";
+import { highlightCode } from "../../utils/syntax-highlighter";
+import { getLanguageFromPath } from "../../utils/language-detector";
 
 function FileExplorer({ owner, repo }: FileExplorerProps) {
   const [repoContent, setRepoContent] = useState<RepositoryContent[]>([]);
@@ -19,6 +25,15 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
   >({});
   const [childLoading, setChildLoading] = useState<Record<string, boolean>>({});
   const pendingFolders = useRef<Set<string>>(new Set());
+  const [selectedFile, setSelectedFile] = useState<RepositoryFile | null>(null);
+
+  const [fileContent, setFileContent] = useState<string>("");
+
+  const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
+  const [fileError, setFileError] = useState<string>("");
+  const [selectedFilePath, setSelectedFilePath] = useState<string>("");
+  const [highlightedHtml, setHighlightedHtml] = useState<string>("");
+  const requestId = useRef(0);
   // const folderResponsePromise = new Map()
 
   useEffect(() => {
@@ -67,8 +82,9 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
         [path]: true,
       };
     });
+
     try {
-      const data = await fetchRepositoryContent(owner, repo, path);
+      const data = await fetchRepositoryContent(owner, repo, path, "dir");
       setFolderContent((prev) => {
         return {
           ...prev,
@@ -87,6 +103,37 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
         };
       });
       pendingFolders.current.delete(path);
+    }
+  };
+  const selectFile = async (item: RepositoryContent) => {
+    setIsFileLoading(true);
+    setSelectedFile(null);
+    setFileContent("");
+    setFileError("");
+    setSelectedFilePath(item.path);
+    setHighlightedHtml("");
+    const currentRequestID = ++requestId.current;
+
+    try {
+      const data = await fetchRepositoryFile(owner, repo, item.path, "file");
+      if (currentRequestID !== requestId.current) return;
+      setSelectedFile(data);
+      setFileContent(data.content);
+      try {
+        const html = await highlightCode(data.content, data.path);
+        setHighlightedHtml(html);
+        console.log("File path:", data.path);
+        console.log("Detected language:", getLanguageFromPath(data.path));
+        console.log("Highlighted HTML:", html.slice(0, 1000));
+      } catch (error) {
+        console.error("Syntax highlighting failed:", error);
+      }
+    } catch (error) {
+      setFileError(
+        error instanceof Error ? error.message : "Something went wrong!",
+      );
+    } finally {
+      if (currentRequestID) setIsFileLoading(false);
     }
   };
 
@@ -139,15 +186,43 @@ function FileExplorer({ owner, repo }: FileExplorerProps) {
                 key={item.path}
                 item={item}
                 isExpanded={expandedFolders.has(item.path)}
-                onToggle={(path) => toggleFolder(path)}
+                onToggle={toggleFolder}
+                onFileSelect={selectFile}
                 nestedItems={folderContent[item.path]}
                 expandedFolders={expandedFolders}
                 folderContent={folderContent}
                 childLoading={childLoading}
+                selectedFilePath={selectedFilePath}
               />
             ))}
           </div>
         )}
+      </div>
+      <div className="file-viewer">
+        <div className="file-viewer-header">
+          <span>📄</span>
+          <strong>{selectedFile?.name ?? "File Preview"}</strong>
+        </div>
+
+        <div className="file-viewer-content">
+          {isFileLoading ? (
+            <div className="explorer-state">Loading file...</div>
+          ) : fileError ? (
+            <div className="explorer-state explorer-error">{fileError}</div>
+          ) : selectedFile ? (
+            highlightedHtml ? (
+              <div dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+            ) : (
+              <pre>
+                <code>{fileContent}</code>
+              </pre>
+            )
+          ) : (
+            <div className="explorer-state">
+              Select a file to view its contents.
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="explorer-footer">
